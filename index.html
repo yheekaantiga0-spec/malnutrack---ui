@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Malnutrition Tracker – Improved UI</title>
+<meta name="claude:search" content="Improved version of a barangay Malnutrition Tracker desktop app that keeps the original teal and white window design. Screens: Dashboard, Add Child, Child Records, Nutrition Assessment and Reports &amp; Summary, with clearer labels, search, results and follow-up reminders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f0f5f3;--card:#fff;--ink:#1b2b27;--mute:#6b7d77;--line:#d9e4e0;--field:#f1f5f3;--brand:#2d9d80;--brand-d:#237f67;--red:#d94848;--ok:#27995f;--mild:#d9a406;--mod:#e8782f;--sev:#d64545;--info:#e6f0fb;--infoink:#254a7c;--warn:#fff4d6;--warnink:#7a5a00;--shadow:0 8px 30px rgba(0,0,0,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101c19;--card:#182a25;--ink:#e6f2ee;--mute:#9bb4ab;--line:#2b423c;--field:#0f1d19;--info:#172740;--infoink:#a9c4f2;--warn:#3b3012;--warnink:#f0cf6a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101c19;--card:#182a25;--ink:#e6f2ee;--mute:#9bb4ab;--line:#2b423c;--field:#0f1d19;--info:#172740;--infoink:#a9c4f2;--warn:#3b3012;--warnink:#f0cf6a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#cfd8d5;color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:#070d0c}}
+:root[data-theme="dark"] body{background:#070d0c}
+.switch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:12px}
+.switch button{font:inherit;font-size:13px;border:0;background:#fff;color:#1b2b27;border-radius:99px;padding:5px 14px;cursor:pointer}
+.switch button[aria-selected="true"]{background:var(--brand);color:#fff;font-weight:700}
+.win{max-width:1000px;margin:0 auto 30px;background:var(--bg);box-shadow:var(--shadow);border-radius:8px;overflow:hidden}
+.title{background:var(--card);height:34px;display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;font-size:13px;border-bottom:1px solid var(--line)}
+.title i{width:16px;height:16px;background:var(--brand);border-radius:3px;display:inline-block}
+.title span{margin-left:auto;letter-spacing:14px;color:var(--mute)}
+.body{padding:24px 28px 26px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1,.top h2{margin:0;font-size:28px;font-weight:700;margin-right:auto}
+.top h1{color:var(--brand);font-size:24px}
+.sub{color:var(--mute);margin:-6px 0 16px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;border-radius:9px;cursor:pointer}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.p:hover{background:var(--brand-d)}
+.btn.d{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #5aa9ff;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0 0 2px;font-size:16px}.card .hint{margin:0 0 12px;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.stat .l{color:var(--mute);font-size:14px}.stat .n{font-size:34px;font-weight:800;line-height:1.15}.stat .d{font-size:12px;color:var(--mute)}
+.c-t{color:var(--brand)}.c-ok{color:var(--ok)}.c-mild{color:var(--mild)}.c-mod{color:var(--mod)}.c-sev{color:var(--sev)}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.menu .btn{padding:14px 10px;font-size:15px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{font-size:13.5px;font-weight:700;text-align:center;padding:8px 8px;background:var(--field);border-bottom:2px solid #8aa0b0}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+tbody tr.row{cursor:pointer}tbody tr.row:hover{background:var(--field)}
+tbody tr.sel{background:#d6efe7}
+:root[data-theme="dark"] tbody tr.sel{background:#1d4137}
+.st{font-weight:600}
+.st.ok{color:var(--ok)}.st.mild{color:var(--mild)}.st.mod{color:var(--mod)}.st.sev{color:var(--sev)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:13px;color:#fff}
+.pill.ok{background:var(--ok)}.pill.mild{background:var(--mild)}.pill.mod{background:var(--mod)}.pill.sev{background:var(--sev)}
+.foot{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:6px}
+.foot .tip{margin-right:auto;color:var(--mute);font-size:13px}
+.search{display:flex;align-items:center;gap:8px}
+.search label{font-weight:700;font-size:14px}
+.search input{width:300px;max-width:100%;font:inherit;font-size:16px;padding:10px 14px;border:2px solid var(--brand);border-radius:10px;background:var(--card);color:var(--ink)}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.req{color:var(--sev)}.opt{color:var(--mute);font-weight:400}
+input.in,select.in,textarea.in{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink)}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--brand)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.help{font-size:12.5px;color:var(--mute);margin-top:3px}.err{font-size:13px;color:var(--sev);min-height:18px}
+.note{display:flex;gap:10px;padding:11px 14px;border-radius:10px;background:var(--info);color:var(--infoink);margin-bottom:14px;font-size:14px}
+.note.w{background:var(--warn);color:var(--warnink)}.note b{white-space:nowrap}
+.unit{position:relative}.unit input{padding-right:46px}.unit span{position:absolute;right:12px;top:10px;color:var(--mute);font-weight:700}
+.res{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:4px}
+.res .big{font-size:26px;font-weight:800;line-height:1.15}
+.res.ok{border-color:var(--ok)}.res.ok .big{color:var(--ok)}.res.mild{border-color:var(--mild)}.res.mild .big{color:var(--mild)}.res.mod{border-color:var(--mod)}.res.mod .big{color:var(--mod)}.res.sev{border-color:var(--sev)}.res.sev .big{color:var(--sev)}
+.scale{display:flex;height:9px;border-radius:99px;overflow:hidden;margin:12px 0 3px}.scale i{flex:1}
+.scale i:nth-child(1){background:var(--sev)}.scale i:nth-child(2){background:var(--mod)}.scale i:nth-child(3){background:var(--mild)}.scale i:nth-child(4){background:var(--ok)}
+.lg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.dist{display:flex;height:18px;border-radius:6px;overflow:hidden;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:5}
+.modal>.win{margin:0;width:100%;max-width:640px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2b27;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}.toast.on{opacity:1}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.menu{grid-template-columns:repeat(2,1fr)}.body{padding:16px}}
+</style>
+</head>
+<body>
+<div class="switch" role="tablist" aria-label="Screens">
+<button role="tab" data-s="dash">Dashboard</button><button role="tab" data-s="add">Add Child</button><button role="tab" data-s="rec">Child Records</button><button role="tab" data-s="ass">Nutrition Assessment</button><button role="tab" data-s="rep">Reports &amp; Summary</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="win hide" id="dash"><div class="title"><i></i>Malnutrition Tracker - Dashboard<span>–□✕</span></div><div class="body">
+<div class="top"><h1>Malnutrition Tracker</h1><button class="btn" id="theme">Dark mode</button><button class="btn d">Logout</button></div>
+<h2 style="margin:6px 0 0;font-size:28px">Welcome, Barangay Health Worker</h2>
+<p class="sub" style="margin-top:2px">Here is the summary of children’s nutrition records.</p>
+<div class="stats" id="dstats"></div>
+<div class="menu"><button class="btn p" data-go="add">Add Child</button><button class="btn p" data-go="rec">Child Records</button><button class="btn p" data-go="ass">Nutrition Assessment</button><button class="btn p" data-go="rep">Reports &amp; Summary</button></div>
+<div class="card"><h3>Recent Records</h3><p class="hint">Latest assessments, newest first.</p><div class="tw"><table><thead><tr><th>Child Name</th><th>Sex</th><th>Date</th><th>Height (cm)</th><th>Weight (kg)</th><th>BMI</th><th>Status</th></tr></thead><tbody id="drows"></tbody></table></div></div>
+</div></div>
+
+<!-- ADD / EDIT CHILD -->
+<div class="win hide" id="add"><div class="title"><i></i><span style="margin:0;letter-spacing:0" id="atitle">Add Child</span><span>✕</span></div><div class="body">
+<div class="top"><h2 id="ah2">Add Child</h2></div>
+<div class="note"><b>How to fill this in</b><span>Fields with a red <span class="req">*</span> are required. Type the full name and pick the birth date; the age is worked out for you. Height and weight are added later under Nutrition Assessment.</span></div>
+<div class="card"><h3>Child information</h3><p class="hint">Who is the child?</p><div class="g">
+<div><label class="f" for="fn">Full name <span class="req">*</span></label><input class="in" id="fn" placeholder="e.g. Ana Santos" autocomplete="off"><div class="err" id="e-fn"></div></div>
+<div><label class="f" for="sx">Sex <span class="req">*</span></label><select class="in" id="sx"><option value="">Select…</option><option>Female</option><option>Male</option></select><div class="err" id="e-sx"></div></div>
+<div><label class="f" for="bd">Birth date <span class="req">*</span></label><input class="in" id="bd" type="date"><div class="help" id="age">Age will show here</div><div class="err" id="e-bd"></div></div></div></div>
+<div class="card"><h3>Home address</h3><p class="hint">Where can the health worker find the child?</p><div class="g">
+<div><label class="f" for="pk">Purok / Sitio <span class="req">*</span></label><input class="in" id="pk" placeholder="e.g. Purok 1"><div class="err" id="e-pk"></div></div>
+<div><label class="f" for="br">Barangay</label><input class="in" id="br" value="Mobod"></div></div></div>
+<div class="card"><h3>Parent or guardian <span class="opt">(optional)</span></h3><p class="hint">Helps with follow-up visits.</p><div class="g">
+<div><label class="f" for="gn">Name</label><input class="in" id="gn" placeholder="e.g. Rosa Santos"></div>
+<div><label class="f" for="gc">Contact number</label><input class="in" id="gc" inputmode="tel" placeholder="09XX XXX XXXX"></div></div></div>
+<div class="foot"><span class="tip"><span class="req">*</span> Required</span><button class="btn" data-go="rec">Cancel</button><button class="btn p" id="save">Save Child</button></div>
+</div></div>
+
+<!-- CHILD RECORDS -->
+<div class="win hide" id="rec"><div class="title"><i></i>Child Records<span>✕</span></div><div class="body">
+<div class="top"><h2>Child Records</h2><div class="search"><label for="q">Search:</label><input id="q" type="search" placeholder="Type a name or purok…"></div></div>
+<p class="sub">Click a child in the list, then use View, Edit or Assessments.</p>
+<div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Full Name</th><th>Sex</th><th>Birth Date</th><th>Age</th><th>Address</th><th>Latest Status</th></tr></thead><tbody id="rrows"></tbody></table></div><div class="help" id="rcnt" style="margin-top:8px"></div></div>
+<div class="foot"><span class="tip" id="rtip">No child selected.</span><button class="btn p" data-go="add" id="radd">Add Child</button><button class="btn" id="rview" disabled>View</button><button class="btn" id="redit" disabled>Edit</button><button class="btn d" id="rdel" disabled>Delete</button><button class="btn" id="rass" disabled>Assessments</button><button class="btn" data-go="dash">Close</button></div>
+</div></div>
+
+<!-- ASSESSMENT -->
+<div class="win hide" id="ass"><div class="title"><i></i>Nutrition Assessment<span>✕</span></div><div class="body">
+<div class="top"><h2>Nutrition Assessment</h2><div class="search"><label for="ac">Child:</label><select class="in" id="ac" style="width:260px"></select></div></div>
+<div class="note w"><b>Reminder</b><span>This is a screening tool only. A child with a Moderate or Severe result needs a professional assessment at the health center.</span></div>
+<div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Date</th><th>Height (cm)</th><th>Weight (kg)</th><th>BMI</th><th>Status</th><th>Follow-up</th><th>Notes</th></tr></thead><tbody id="arows"></tbody></table></div></div>
+<div class="foot"><button class="btn p" id="aadd">Add Assessment</button><button class="btn" id="aedit" disabled>Edit</button><button class="btn d" id="adel" disabled>Delete</button><button class="btn" data-go="dash">Close</button></div>
+</div></div>
+
+<!-- ADD ASSESSMENT MODAL -->
+<div class="modal hide" id="am"><div class="win"><div class="title"><i></i>Add Assessment<span>✕</span></div><div class="body">
+<h2 style="margin:0 0 4px;font-size:24px" id="amh">Add Assessment</h2><p class="sub" id="amsub" style="margin-top:0"></p>
+<div class="card"><label class="f" for="ad">Assessment date <span class="req">*</span></label><input class="in" id="ad" type="date" style="max-width:240px"><div class="help">Today’s date is filled in. Change it only for an earlier visit.</div></div>
+<div class="card"><h3>Measurements</h3><p class="hint">Measure without shoes or heavy clothing.</p><div class="g">
+<div><label class="f" for="ah">Height / length <span class="req">*</span></label><div class="unit"><input class="in" id="ah" inputmode="decimal" placeholder="e.g. 75.0"><span>cm</span></div><div class="help">Typical: 45–140 cm</div></div>
+<div><label class="f" for="aw">Weight <span class="req">*</span></label><div class="unit"><input class="in" id="aw" inputmode="decimal" placeholder="e.g. 9.5"><span>kg</span></div><div class="help">Typical: 2–40 kg</div></div></div><div class="err" id="e-a"></div></div>
+<div class="card"><h3>Result</h3><div class="res" id="res"><div class="big">Waiting for measurements</div>Enter height and weight to see the result.</div>
+<div class="scale"><i></i><i></i><i></i><i></i></div><div class="lg"><span>Severe</span><span>Moderate</span><span>Mild</span><span>Normal</span></div></div>
+<div class="card"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="fu"> Needs follow-up visit</label>
+<label class="f" for="nt" style="margin-top:12px">Notes <span class="opt">(optional)</span></label><textarea class="in" id="nt" rows="2" placeholder="e.g. Refer to health center; recheck in 2 weeks"></textarea></div>
+<div class="foot"><button class="btn" id="acancel">Cancel</button><button class="btn p" id="asave">Save Assessment</button></div>
+</div></div></div>
+
+<!-- VIEW MODAL -->
+<div class="modal hide" id="vm"><div class="win"><div class="title"><i></i>Child Details<span>✕</span></div><div class="body"><div id="vbody"></div><div class="foot"><button class="btn" id="vclose">Close</button></div></div></div></div>
+
+<!-- REPORTS -->
+<div class="win hide" id="rep"><div class="title"><i></i>Reports &amp; Summary<span>✕</span></div><div class="body">
+<div class="top"><h2>Reports &amp; Summary</h2></div><p class="sub">Based on each child’s latest assessment · Barangay Mobod, Oroquieta City</p>
+<div class="stats" id="rstats"></div>
+<div class="card"><h3>Overall nutrition status</h3><p class="hint">Share of assessed children in each group.</p><div class="dist" id="dist"></div></div>
+<div class="card"><h3>Children needing follow-up</h3><p class="hint">Most urgent first. Based on the latest assessment.</p><div class="tw"><table><thead><tr><th>Priority</th><th>Child Name</th><th>Age</th><th>Last Assessment</th><th>BMI</th><th>What to do</th></tr></thead><tbody id="frows"></tbody></table></div></div>
+<div class="foot"><button class="btn p" data-go="dash">Close</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var kids=[
+{id:1,n:"Ana Santos",s:"Female",b:"2021-03-14",a:"Purok 1, Mobod",as:[{id:2,d:"2026-10-10",h:105,w:18.6,fu:0,nt:""}]},
+{id:4,n:"Carlos Reyes",s:"Male",b:"2022-01-30",a:"Purok 1, Mobod",as:[{id:4,d:"2026-10-05",h:96,w:14.5,fu:0,nt:""}]},
+{id:2,n:"Juan dela Cruz",s:"Male",b:"2023-06-02",a:"Purok 2, Mobod",as:[{id:1,d:"2026-08-15",h:86,w:10.4,fu:1,nt:""},{id:5,d:"2026-09-18",h:88,w:11,fu:1,nt:"Recheck next month"}]},
+{id:5,n:"Liza Mendoza",s:"Female",b:"2020-11-05",a:"Purok 4, Mobod",as:[{id:3,d:"2026-10-08",h:100,w:11.8,fu:1,nt:"Needs professional assessment"}]},
+{id:3,n:"Maria Lopez",s:"Female",b:"2019-09-21",a:"Purok 3, Mobod",as:[{id:6,d:"2026-09-20",h:115,w:17,fu:1,nt:"Refer to health center"}]},
+{id:6,n:"Yheeka",s:"Female",b:"2025-09-19",a:"Purok Nangka",as:[{id:7,d:"2026-12-08",h:40,w:12,fu:0,nt:"Fordaa goww mag follow up na"}]}];
+var NM=["Normal","Mild Malnutrition","Moderate Malnutrition","Severe Malnutrition"],K=["ok","mild","mod","sev"];
+var MEAN=["Healthy weight for height. Keep up regular checks.","Slightly underweight. Advise on feeding and recheck in about a month.","Clearly underweight. Refer to the health center.","Dangerously underweight. Seek professional care today."];
+var TODAY="2026-12-14",cur="dash",selRec=null,selAss=null,editId=null,editAss=null,nextId=8;
+function $(i){return document.getElementById(i)}
+function bmi(a){return a.w/Math.pow(a.h/100,2)}
+function cls(b){return b<12?3:b<13?2:b<14.5?1:0}
+function odd(a){var b=bmi(a);return a.h<45||a.h>140||a.w<2||a.w>40||b>25}
+function stat(a){return odd(a)?-1:cls(bmi(a))}
+function last(k){return k.as.length?k.as.slice().sort(function(x,y){return x.d<y.d?1:-1})[0]:null}
+function age(b){var x=new Date(b),t=new Date(TODAY),m=(t.getFullYear()-x.getFullYear())*12+t.getMonth()-x.getMonth();if(t.getDate()<x.getDate())m--;var y=Math.floor(m/12),r=m%12;return y+(y===1?" yr ":" yrs ")+r+(r===1?" mo":" mos")}
+function lab(s,pill){if(s<0)return'<span class="st mild">Check measurements</span>';return pill?'<span class="pill '+K[s]+'">'+NM[s]+'</span>':'<span class="st '+K[s]+'">'+NM[s]+'</span>'}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},2200)}
+function show(s){cur=s;["dash","add","rec","ass","rep"].forEach(function(k){$(k).classList.toggle("hide",k!==s)});document.querySelectorAll(".switch button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.s===s)});
+if(s==="dash")dDash();if(s==="rec")dRec();if(s==="ass")dAss();if(s==="rep")dRep();if(s==="add"&&editId===null)clearAdd();try{history.replaceState(null,"","#"+s)}catch(e){}}
+document.querySelectorAll(".switch button").forEach(function(b){b.onclick=function(){editId=null;show(b.dataset.s)}});
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){if(b.dataset.go==="add")editId=null;show(b.dataset.go)}});
+$("theme").onclick=function(){var d=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=d?"dark":"light";this.textContent=d?"Light mode":"Dark mode"};
+function counts(){var c=[0,0,0,0];kids.forEach(function(k){var l=last(k);if(l){var s=stat(l);if(s>=0)c[s]++}});return c}
+function cards(){var c=counts();return[["c-t","Total Children",kids.length,"All registered"],["c-ok","Normal",c[0],"No action needed"],["c-mild","Mild",c[1],"Recheck in a month"],["c-mod","Moderate",c[2],"Refer to health center"],["c-sev","Severe",c[3],"Urgent care"]].map(function(x){return'<div class="stat"><div class="l">'+x[1]+'</div><div class="n '+x[0]+'">'+x[2]+'</div><div class="d">'+x[3]+'</div></div>'}).join("")}
+function dDash(){$("dstats").innerHTML=cards();var all=[];kids.forEach(function(k){k.as.forEach(function(a){all.push({k:k,a:a})})});all.sort(function(x,y){return x.a.d<y.a.d?1:-1});
+$("drows").innerHTML=all.map(function(r){var a=r.a;return'<tr><td>'+r.k.n+'</td><td>'+r.k.s+'</td><td>'+a.d+'</td><td>'+a.h.toFixed(1)+'</td><td>'+a.w.toFixed(1)+'</td><td>'+bmi(a).toFixed(1)+'</td><td>'+lab(stat(a))+'</td></tr>'}).join("")}
+
+/* add / edit child */
+function clearAdd(){["fn","sx","bd","pk","gn","gc"].forEach(function(i){$(i).value=""});$("br").value="Mobod";["e-fn","e-sx","e-bd","e-pk"].forEach(function(e){$(e).textContent=""});$("age").textContent="Age will show here";$("ah2").textContent="Add Child";$("atitle").textContent="Add Child"}
+$("bd").max=TODAY;$("bd").oninput=function(){$("age").textContent=this.value?"Age: "+age(this.value):"Age will show here"};
+function need(i,e,m){var ok=$(i).value.trim()!=="";$(e).textContent=ok?"":m;return ok}
+$("save").onclick=function(){var r=[need("fn","e-fn","Enter the child’s full name."),need("sx","e-sx","Choose the child’s sex."),need("bd","e-bd","Enter the birth date."),need("pk","e-pk","Enter the purok or sitio.")];if(r.indexOf(false)>-1)return;
+var ad=$("pk").value.trim()+", "+$("br").value.trim();if(editId!==null){var k=kids.filter(function(x){return x.id===editId})[0];k.n=$("fn").value.trim();k.s=$("sx").value;k.b=$("bd").value;k.a=ad;toast("Changes saved.")}else{kids.push({id:nextId++,n:$("fn").value.trim(),s:$("sx").value,b:$("bd").value,a:ad,as:[]});toast($("fn").value.trim()+" was added.")}editId=null;show("rec")};
+
+/* records */
+function dRec(){var q=$("q").value.toLowerCase(),l=kids.filter(function(k){return!q||(k.n+" "+k.a).toLowerCase().indexOf(q)>-1});
+$("rrows").innerHTML=l.length?l.map(function(k){var a=last(k);return'<tr class="row'+(selRec===k.id?" sel":"")+'" data-i="'+k.id+'" tabindex="0"><td>'+k.id+'</td><td><b>'+k.n+'</b></td><td>'+k.s+'</td><td>'+k.b+'</td><td>'+age(k.b)+'</td><td>'+k.a+'</td><td>'+(a?lab(stat(a)):'<span class="help">Not assessed yet</span>')+'</td></tr>'}).join(""):'<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--mute)">No child found. Try another name or purok.</td></tr>';
+$("rcnt").textContent="Showing "+l.length+" of "+kids.length+" children";
+$("rrows").querySelectorAll("tr.row").forEach(function(r){var f=function(){selRec=+r.dataset.i;dRec()};r.onclick=f;r.onkeydown=function(e){if(e.key==="Enter")f()}});
+var k=kids.filter(function(x){return x.id===selRec})[0];["rview","redit","rdel","rass"].forEach(function(i){$(i).disabled=!k});$("rtip").textContent=k?"Selected: "+k.n:"No child selected. Click a row first."}
+$("q").oninput=dRec;
+$("rview").onclick=function(){var k=kids.filter(function(x){return x.id===selRec})[0],a=last(k);$("vbody").innerHTML='<h2 style="margin:0 0 10px;font-size:24px">'+k.n+'</h2><div class="card"><div class="g"><div><div class="help">Sex</div><b>'+k.s+'</b></div><div><div class="help">Birth date</div><b>'+k.b+'</b></div><div><div class="help">Age</div><b>'+age(k.b)+'</b></div><div><div class="help">Address</div><b>'+k.a+'</b></div></div></div><div class="card"><div class="help">Latest status</div>'+(a?lab(stat(a),1)+' <span class="help">on '+a.d+' · '+k.as.length+' assessment(s)</span>':'<span class="help">Not assessed yet</span>')+'</div>';$("vm").classList.remove("hide")};
+$("vclose").onclick=function(){$("vm").classList.add("hide")};
+$("redit").onclick=function(){var k=kids.filter(function(x){return x.id===selRec})[0];editId=k.id;show("add");$("fn").value=k.n;$("sx").value=k.s;$("bd").value=k.b;$("age").textContent="Age: "+age(k.b);var p=k.a.split(", ");$("pk").value=p[0];$("br").value=p[1]||"";$("ah2").textContent="Edit Child";$("atitle").textContent="Edit Child"};
+$("rdel").onclick=function(){var b=this;if(b.dataset.c){var k=kids.filter(function(x){return x.id===selRec})[0];kids=kids.filter(function(x){return x!==k});selRec=null;b.dataset.c="";b.textContent="Delete";toast(k.n+" was deleted.");dRec()}else{b.dataset.c=1;b.textContent="Confirm delete?";setTimeout(function(){b.dataset.c="";b.textContent="Delete"},3000)}};
+$("rass").onclick=function(){$("ac").value=selRec;show("ass");$("ac").value=selRec;dAss()};
+
+/* assessments */
+function fill(){var v=$("ac").value;$("ac").innerHTML=kids.map(function(k){return'<option value="'+k.id+'">'+k.n+'</option>'}).join("");if(v)$("ac").value=v}
+function kid(){return kids.filter(function(x){return x.id==$("ac").value})[0]}
+function dAss(){if(!$("ac").options.length||cur==="ass"&&!$("ac").dataset.f){fill();$("ac").dataset.f=1}var k=kid();if(!k)return;
+$("arows").innerHTML=k.as.length?k.as.map(function(a){return'<tr class="row'+(selAss===a.id?" sel":"")+'" data-i="'+a.id+'"><td>'+a.id+'</td><td>'+a.d+'</td><td>'+a.h.toFixed(1)+'</td><td>'+a.w.toFixed(1)+'</td><td>'+bmi(a).toFixed(1)+'</td><td>'+lab(stat(a))+'</td><td>'+(a.fu?"Yes":"No")+'</td><td>'+a.nt+'</td></tr>'}).join(""):'<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--mute)">No assessments yet for '+k.n+'. Click Add Assessment to record the first one.</td></tr>';
+$("arows").querySelectorAll("tr.row").forEach(function(r){r.onclick=function(){selAss=+r.dataset.i;dAss()}});var ok=k.as.some(function(a){return a.id===selAss});$("aedit").disabled=!ok;$("adel").disabled=!ok}
+$("ac").onchange=function(){selAss=null;dAss()};
+function openA(a){var k=kid();editAss=a?a.id:null;$("amh").textContent=a?"Edit Assessment":"Add Assessment";$("amsub").textContent="Child: "+k.n+" ("+age(k.b)+")";$("ad").value=a?a.d:TODAY;$("ad").max=TODAY;$("ah").value=a?a.h:"";$("aw").value=a?a.w:"";$("fu").checked=a?!!a.fu:false;$("nt").value=a?a.nt:"";calc();$("am").classList.remove("hide")}
+$("aadd").onclick=function(){openA(null)};
+$("aedit").onclick=function(){openA(kid().as.filter(function(a){return a.id===selAss})[0])};
+$("adel").onclick=function(){var k=kid();k.as=k.as.filter(function(a){return a.id!==selAss});selAss=null;toast("Assessment deleted.");dAss()};
+$("acancel").onclick=function(){$("am").classList.add("hide")};
+function calc(){var h=parseFloat($("ah").value),w=parseFloat($("aw").value),r=$("res"),e=$("e-a");e.textContent="";
+if(!(h>0&&w>0)){r.className="res";r.innerHTML='<div class="big">Waiting for measurements</div>Enter height and weight to see the result.';return null}
+var a={h:h,w:w};if(odd(a)){e.textContent="These numbers look unusual (BMI "+bmi(a).toFixed(1)+"). Please re-measure and check height is in cm and weight in kg.";r.className="res mild";r.innerHTML='<div class="big">Check the measurements</div>The result is hidden until the numbers look realistic.';return null}
+var s=cls(bmi(a));r.className="res "+K[s];r.innerHTML='<div class="big">'+NM[s]+'</div>BMI '+bmi(a).toFixed(1)+' kg/m². '+MEAN[s]+(s>=2?'<div style="margin-top:6px;font-weight:700">Professional assessment needed. Refer this child to the health center.</div>':'');if(s>=2)$("fu").checked=true;return s}
+$("ah").oninput=calc;$("aw").oninput=calc;
+$("asave").onclick=function(){var s=calc();if(s===null){if(!$("e-a").textContent)$("e-a").textContent="Enter height and weight first.";return}var k=kid(),v={d:$("ad").value||TODAY,h:parseFloat($("ah").value),w:parseFloat($("aw").value),fu:$("fu").checked?1:0,nt:$("nt").value};
+if(editAss!==null){var o=k.as.filter(function(a){return a.id===editAss})[0];Object.assign(o,v)}else{v.id=nextId++;k.as.push(v)}$("am").classList.add("hide");toast("Assessment saved for "+k.n+".");dAss()};
+
+/* reports */
+function dRep(){$("rstats").innerHTML=cards();var c=counts(),t=c[0]+c[1]+c[2]+c[3],col=["var(--ok)","var(--mild)","var(--mod)","var(--sev)"];
+$("dist").innerHTML=t?c.map(function(n,i){return n?'<div title="'+NM[i]+': '+n+'" style="flex:'+n+';background:'+col[i]+'"></div>':""}).join(""):"";
+var l=[];kids.forEach(function(k){var a=last(k);if(a){var s=stat(a);if(s>=1||s<0)l.push({k:k,a:a,s:s})}});l.sort(function(x,y){return(y.s<0?9:y.s)-(x.s<0?9:x.s)});
+var act=["","Recheck next month","Refer to health center","Needs professional assessment today"];
+$("frows").innerHTML=l.length?l.map(function(r){return'<tr><td style="text-align:center">'+lab(r.s,1)+'</td><td><b>'+r.k.n+'</b></td><td>'+age(r.k.b)+'</td><td>'+r.a.d+'</td><td>'+bmi(r.a).toFixed(1)+'</td><td>'+(r.s<0?"Re-measure height and weight":(r.a.nt||act[r.s]))+'</td></tr>'}).join(""):'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--mute)">No children need follow-up right now.</td></tr>'}
+var h=location.hash.slice(1);show(["dash","add","rec","ass","rep"].indexOf(h)>-1?h:"dash");
+</script>
+</body>
+</html>
